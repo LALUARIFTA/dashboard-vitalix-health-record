@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vitalix — Health Records Dashboard</title>
+  <meta name="description" content="Template dashboard kesehatan dengan grafik interaktif dan data demonstrasi." />
+  <meta name="theme-color" content="#E8EDF5" />
+  <link rel="icon" href="%BASE_URL%favicon.svg" type="image/svg+xml" />
+  <script type="module" src="/src/scripts/dashboard.js"></script>
+</head>
+
+<body class="min-h-dvh lg:h-dvh lg:overflow-hidden flex items-center justify-center p-0 sm:p-2 lg:p-4">
+
+  <!-- Main Rounded Dashboard App Frame (1:1 Proportion Shell) -->
+  <div id="appShell" class="w-full max-w-[1480px] min-h-dvh lg:min-h-0 lg:h-full bg-white sm:rounded-[28px] shadow-shell flex overflow-hidden relative border border-white/80">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="mobileSidebarBackdrop" onclick="App.toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-40 hidden lg:hidden"></div>
+
+    <!-- LEFT SLIM SIDEBAR RAIL (Independent Scroll) -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-[86px] lg:w-[82px] bg-[#F8FAFC] border-r border-slate-100 flex flex-col items-center justify-between py-5 px-2 shrink-0 overflow-y-auto transform invisible lg:visible -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out">
+      <!-- Top Brand Mark -->
+      <div class="flex flex-col items-center gap-1.5 w-full">
+        <button onclick="App.navigate('spo2')" class="group flex flex-col items-center focus:outline-none" data-tooltip="Vitalix Dashboard">
+          <div class="w-10 h-10 flex items-center justify-center rounded-2xl group-hover:bg-brand-50 transition-colors">
+            <!-- Custom Crisp Vitalix SVG Asterisk-Pulse Logo -->
+            <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="text-slate-900 group-hover:text-brand-600 transition-colors">
+              <path d="M16 3V29M3 16H29M6.8 6.8L25.2 25.2M25.2 6.8L6.8 25.2" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+              <circle cx="16" cy="16" r="3.2" fill="#4F46E5"/>
+            </svg>
+          </div>
+          <span class="text-[10px] font-extrabold tracking-wider text-slate-800 uppercase">VTX-AI</span>
+        </button>
+      </div>
+
+      <!-- Center 7 Circular Nav Pills (Exact 1:1 Reference Stack) -->
+      <nav id="sidebarNav" class="flex flex-col items-center gap-2.5 my-6 w-full" aria-label="Navigasi Utama"></nav>
+
+      <!-- Bottom 2 Action Circles -->
+      <div class="flex flex-col items-center gap-2.5 w-full">
+        <button onclick="App.toggleFullscreen()" class="tooltip-right w-10 h-10 rounded-full bg-white border border-slate-200/80 hover:border-brand-300 hover:text-brand-600 text-slate-600 flex items-center justify-center transition-all shadow-xs" data-tooltip="Mode Layar Penuh">
+          <i data-lucide="maximize-2" class="w-4 h-4"></i>
+        </button>
+        <button onclick="App.exportCSV()" class="tooltip-right w-10 h-10 rounded-full bg-slate-900 hover:bg-brand-600 text-white flex items-center justify-center transition-all shadow-sm" data-tooltip="Ekspor Laporan CSV">
+          <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- RIGHT MAIN WORKSPACE (Independent Scroll with Sticky Topbar) -->
+    <div id="mainScrollContainer" class="flex-1 flex flex-col min-w-0 h-dvh lg:h-full overflow-y-auto bg-white relative">
+
+      <!-- STICKY TOPBAR HEADER -->
+      <header class="sticky top-0 z-30 bg-white/92 backdrop-blur-md border-b border-slate-100/80 px-4 sm:px-7 py-3.5 flex items-center justify-between gap-3">
+        <!-- Left Cluster: Mobile Menu + 3 Circular Icons + User Profile Pill -->
+        <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+          <!-- Mobile Hamburger -->
+          <button id="mobileSidebarButton" onclick="App.toggleMobileSidebar(true)" class="lg:hidden w-10 h-10 rounded-full bg-slate-100 hover:bg-brand-50 text-slate-700 flex items-center justify-center shrink-0" aria-label="Buka Menu" aria-controls="sidebar" aria-expanded="false">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+
+          <!-- Desktop quick actions -->
+          <div class="hidden lg:flex items-center gap-2">
+            <button onclick="App.navigate('bmd')" class="w-10 h-10 rounded-full bg-white border border-slate-200/80 hover:border-brand-300 hover:bg-brand-50/50 text-slate-700 hover:text-brand-600 flex items-center justify-center transition-all" data-tooltip="Pemeriksaan Klinis">
+              <i data-lucide="stethoscope" class="w-4 h-4"></i>
+            </button>
+            <button id="syncBtn" onclick="App.syncWearable()" class="w-10 h-10 rounded-full bg-white border border-slate-200/80 hover:border-brand-300 hover:bg-brand-50/50 text-slate-700 hover:text-brand-600 flex items-center justify-center transition-all" data-tooltip="Sinkronkan Perangkat">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            </button>
+            <button onclick="App.scrollToChecklist()" class="w-10 h-10 rounded-full bg-white border border-slate-200/80 hover:border-brand-300 hover:bg-brand-50/50 text-slate-700 hover:text-brand-600 flex items-center justify-center transition-all" data-tooltip="Target Harian">
+              <i data-lucide="check" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- User Profile Pill Card (Exact 1:1 Pill Structure) -->
+          <div class="relative">
+            <div class="flex items-center gap-2.5 bg-[#F8FAFC] border border-slate-200/70 rounded-full px-1.5 min-[420px]:pr-3.5 py-1.5 hover:border-brand-200 transition-colors">
+              <button onclick="App.toggleDropdown('profileDropdown')" class="flex items-center gap-2.5 text-left group" aria-label="Profil demo Clara N. Widjaja">
+                <div class="relative shrink-0">
+                  <img
+                    src="%BASE_URL%images/demo/photo-1544005313-94ddf0286df2.jpg"
+                    alt=""
+                    data-avatar-fallback="CW"
+                    class="w-8 h-8 rounded-full object-cover ring-2 ring-white"
+                  />
+                  <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 border-2 border-white rounded-full"></span>
+                </div>
+                <div class="hidden min-[420px]:block leading-tight pr-1">
+                  <div class="text-[12.5px] font-bold text-slate-900 group-hover:text-brand-600 transition-colors whitespace-nowrap">Clara N. Widjaja</div>
+                  <div class="text-[10.5px] text-slate-400 font-medium whitespace-nowrap">@clara.vitalix</div>
+                </div>
+              </button>
+
+              <!-- 3 Inline Icon Triggers Inside Profile Pill -->
+              <div class="hidden lg:flex items-center gap-2 pl-2 border-l border-slate-200/80 text-slate-800">
+                <button onclick="App.navigate('pulse')" class="hover:text-rose-500 transition-colors p-1" data-tooltip="Pantau Jantung">
+                  <i data-lucide="heart" class="w-3.5 h-3.5 fill-current"></i>
+                </button>
+                <button onclick="App.openCreateModal('spo2')" class="hover:text-brand-600 transition-colors p-1" data-tooltip="Log Latihan Baru">
+                  <i data-lucide="dumbbell" class="w-3.5 h-3.5"></i>
+                </button>
+                <button onclick="App.openNewsModal()" class="hover:text-accent-500 transition-colors p-1" data-tooltip="Sorotan Kesehatan">
+                  <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Profile Dropdown Menu -->
+            <div id="profileDropdown" class="dropdown-menu hidden absolute left-0 mt-2 w-56 min-[420px]:w-64 bg-white rounded-2xl shadow-xl border border-slate-100 p-2 z-50">
+              <div class="px-3 py-2.5 border-b border-slate-100 mb-1">
+                <p class="text-xs font-bold text-slate-900">Clara N. Widjaja</p>
+                <p class="text-[11px] text-slate-500">ID Pasien: VTX-88492 · Paket Pro</p>
+                <div class="mt-2 flex items-center gap-1.5 text-[11px] text-emerald-600 font-semibold">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Status smartwatch simulasi (94%)
+                </div>
+              </div>
+              <button onclick="App.navigate('overview'); App.closeAllDropdowns();" class="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 rounded-xl transition-colors">
+                <i data-lucide="layout-grid" class="w-4 h-4"></i> Ringkasan Eksekutif
+              </button>
+              <button onclick="App.openAppModal(); App.closeAllDropdowns();" class="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 rounded-xl transition-colors">
+                <i data-lucide="smartphone" class="w-4 h-4"></i> Perangkat & Aplikasi Vitalix
+              </button>
+              <button onclick="App.resetDefaultData(); App.closeAllDropdowns();" class="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-amber-600 hover:bg-amber-50 rounded-xl transition-colors">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reset Data Default
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Cluster: Global Search + Greeting + Notification/Date Pill + Grid Button -->
+        <div class="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
+          <!-- Global Search Compact Input / Button -->
+          <button onclick="App.openGlobalSearch()" class="hidden xl:flex items-center gap-2 bg-[#F8FAFC] hover:bg-brand-50/60 border border-slate-200/80 hover:border-brand-200 rounded-full px-3.5 py-2 text-xs text-slate-400 transition-all" data-tooltip="Pencarian Global (Ctrl+K)">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-500"></i>
+            <span>Cari rekam medis...</span>
+            <kbd class="ml-2 px-1.5 py-0.5 text-[10px] font-semibold bg-white border border-slate-200 rounded text-slate-400">⌘K</kbd>
+          </button>
+          <button onclick="App.openGlobalSearch()" class="xl:hidden w-9 h-9 rounded-full bg-[#F8FAFC] border border-slate-200/80 hover:border-brand-300 text-slate-600 flex items-center justify-center" data-tooltip="Cari Global">
+            <i data-lucide="search" class="w-4 h-4"></i>
+          </button>
+
+          <!-- Greeting Badge -->
+          <div class="hidden xl:flex items-center gap-2">
+            <svg width="20" height="20" viewBox="0 0 32 32" fill="none" class="text-brand-500 shrink-0">
+              <path d="M16 4V28M4 16H28M7.5 7.5L24.5 24.5M24.5 7.5L7.5 24.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+            <div class="leading-tight">
+              <div class="text-[12px] font-bold text-slate-900">Hi Clara,</div>
+              <div class="text-[10.5px] text-slate-400">Welcome to Vitalix</div>
+            </div>
+          </div>
+
+          <!-- Notification & Date Pill -->
+          <div class="relative max-sm:static">
+            <button onclick="App.toggleDropdown('notifDropdown')" aria-label="Notifikasi" class="flex items-center gap-2.5 bg-[#F8FAFC] hover:bg-brand-50/50 border border-slate-200/80 rounded-full pl-2.5 pr-2 py-1.5 transition-all">
+              <span class="w-7 h-7 rounded-full bg-white border border-slate-100 flex items-center justify-center text-slate-700 shadow-2xs">
+                <i data-lucide="bell" class="w-3.5 h-3.5"></i>
+              </span>
+              <span id="topbarDateLabel" class="hidden sm:inline text-xs font-semibold text-slate-800 whitespace-nowrap">Min, 13 Des</span>
+              <span id="notifUnreadBadge" class="w-6 h-6 rounded-full bg-slate-900 text-white text-[11px] font-bold flex items-center justify-center">5</span>
+            </button>
+
+            <!-- Notification Dropdown Panel -->
+            <div id="notifDropdown" class="dropdown-menu hidden absolute inset-x-4 top-full sm:inset-x-auto sm:top-auto sm:right-0 sm:w-96 mt-2 bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden z-50">
+              <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-[#F8FAFC]">
+                <div>
+                  <h4 class="text-xs font-bold text-slate-900">Notifikasi Klinis & Sistem</h4>
+                  <p id="notifSubtext" class="text-[11px] text-slate-500">5 belum dibaca</p>
+                </div>
+                <button onclick="App.markAllNotificationsRead()" class="text-[11px] font-semibold text-brand-600 hover:text-brand-700 hover:underline">
+                  Tandai semua dibaca
+                </button>
+              </div>
+              <div id="notifList" class="max-h-72 overflow-y-auto divide-y divide-slate-100"></div>
+            </div>
+          </div>
+
+          <!-- 4-Dot App Switcher Button -->
+          <div class="relative">
+            <button onclick="App.toggleDropdown('appsDropdown')" class="w-10 h-10 rounded-full bg-[#F8FAFC] hover:bg-brand-50 border border-slate-200/80 text-slate-800 hover:text-brand-600 flex items-center justify-center transition-all" data-tooltip="Akses Modul Cepat">
+              <i data-lucide="layout-grid" class="w-4 h-4"></i>
+            </button>
+
+            <div id="appsDropdown" class="dropdown-menu hidden absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-slate-100 p-3 z-50">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-2 mb-2">Modul Vitalix</p>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button onclick="App.navigate('spo2'); App.closeAllDropdowns();" class="p-2.5 rounded-xl hover:bg-brand-50 text-left transition-colors">
+                  <div class="text-xs font-bold text-slate-900">SpO2</div>
+                  <div class="text-[10px] text-slate-500">Dashboard Utama</div>
+                </button>
+                <button onclick="App.navigate('bmd'); App.closeAllDropdowns();" class="p-2.5 rounded-xl hover:bg-brand-50 text-left transition-colors">
+                  <div class="text-xs font-bold text-slate-900">BMD</div>
+                  <div class="text-[10px] text-slate-500">Kepadatan Tulang</div>
+                </button>
+                <button onclick="App.navigate('pulse'); App.closeAllDropdowns();" class="p-2.5 rounded-xl hover:bg-brand-50 text-left transition-colors">
+                  <div class="text-xs font-bold text-slate-900">Pulse</div>
+                  <div class="text-[10px] text-slate-500">Kardiologi & ECG</div>
+                </button>
+                <button onclick="App.navigate('rx'); App.closeAllDropdowns();" class="p-2.5 rounded-xl hover:bg-brand-50 text-left transition-colors">
+                  <div class="text-xs font-bold text-slate-900">RX</div>
+                  <div class="text-[10px] text-slate-500">Resep & Obat</div>
+                </button>
+                <button onclick="App.navigate('neuro'); App.closeAllDropdowns();" class="p-2.5 rounded-xl hover:bg-brand-50 text-left transition-colors">
+                  <div class="text-xs font-bold text-slate-900">Neuro</div>
+                  <div class="text-[10px] text-slate-500">Saraf & Kognitif</div>
+                </button>
+                <button onclick="App.navigate('schedule'); App.closeAllDropdowns();" class="p-2.5 rounded-xl hover:bg-brand-50 text-left transition-colors">
+                  <div class="text-xs font-bold text-slate-900">13:34</div>
+                  <div class="text-[10px] text-slate-500">Jadwal & Sesi</div>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- DYNAMIC VIEW CONTAINER -->
+      <noscript><p class="p-6">Aktifkan JavaScript untuk membuka dashboard interaktif Vitalix.</p></noscript>
+      <main id="mainContent" class="flex-1 px-4 sm:px-7 py-5 pb-12"></main>
+
+      <!-- Subtle Production Footer -->
+      <footer class="px-4 sm:px-7 py-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-400">
+        <div><span class="font-semibold text-slate-600">Vitalix — Demo</span>. Gunakan data contoh saja. Perubahan tersimpan di browser ini.</div>
+        <div class="flex items-center gap-3">
+          <button onclick="App.resetDefaultData()" class="hover:text-brand-600 font-medium transition-colors">Reset Data Default</button>
+          <span>•</span>
+          <button onclick="App.exportCSV()" class="hover:text-brand-600 font-medium transition-colors">Unduh CSV</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS & SLIDE-OVER DRAWERS ==================== -->
+
+  <!-- 1. CRUD CREATE / EDIT MODAL -->
+  <div id="crudModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div onclick="App.closeModal('crudModal')" class="modal-backdrop absolute inset-0 bg-slate-900/45 backdrop-blur-[2px]"></div>
+    <div role="dialog" aria-modal="true" aria-labelledby="crudModalTitle" class="modal-panel relative bg-white rounded-3xl shadow-2xl w-full max-w-lg max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden border border-slate-100">
+      <div class="px-6 py-4 bg-[#F8FAFC] border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div>
+          <h3 id="crudModalTitle" class="text-base font-bold text-slate-900">Tambah Rekam Medis</h3>
+          <p id="crudModalSubtitle" class="text-xs text-slate-500">Data baru akan langsung menyinkronkan KPI dan grafik</p>
+        </div>
+        <button onclick="App.closeModal('crudModal')" aria-label="Tutup formulir rekam medis" class="w-8 h-8 rounded-full bg-white border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="crudForm" onsubmit="App.handleFormSubmit(event)" class="p-6 space-y-4 overflow-y-auto" novalidate>
+        <input type="hidden" id="formModule" />
+        <input type="hidden" id="formRecordId" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="fieldTitle" class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Aktivitas / Parameter <span class="text-rose-500">*</span></label>
+            <input type="text" id="fieldTitle" placeholder="Misal: Oksimetri Pagi / Lari 5K" class="w-full px-3.5 py-2.5 text-xs bg-[#F8FAFC] border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+            <p id="errTitle" class="text-[11px] text-rose-500 mt-1 hidden"></p>
+          </div>
+          <div>
+            <label for="fieldCategory" class="block text-xs font-semibold text-slate-700 mb-1.5">Kategori <span class="text-rose-500">*</span></label>
+            <select id="fieldCategory" class="w-full px-3.5 py-2.5 text-xs bg-[#F8FAFC] border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500">
+              <option value="Tracker">Tracker</option>
+              <option value="MedicalAnalytics">MedicalAnalytics</option>
+              <option value="FitnessMetrics">FitnessMetrics</option>
+              <option value="PatientInsights">PatientInsights</option>
+              <option value="AI Healthcare">AI Healthcare</option>
+              <option value="VitalTrends">VitalTrends</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label for="fieldValue" class="block text-xs font-semibold text-slate-700 mb-1.5">Nilai Metrik <span class="text-rose-500">*</span></label>
+            <input type="number" step="0.01" id="fieldValue" placeholder="98.5" class="w-full px-3.5 py-2.5 text-xs bg-[#F8FAFC] border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+            <p id="errValue" class="text-[11px] text-rose-500 mt-1 hidden"></p>
+          </div>
+          <div>
+            <label for="fieldUnit" class="block text-xs font-semibold text-slate-700 mb-1.5">Satuan <span class="text-rose-500">*</span></label>
+            <input type="text" id="fieldUnit" placeholder="%, bpm, kcal, mg" class="w-full px-3.5 py-2.5 text-xs bg-[#F8FAFC] border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+            <p id="errUnit" class="text-[11px] text-rose-500 mt-1 hidden"></p>
+          </div>
+          <div>
+            <label for="fieldStatus" class="block text-xs font-semibold text-slate-700 mb-1.5">Status</label>
+            <select id="fieldStatus" class="w-full px-3.5 py-2.5 text-xs bg-[#F8FAFC] border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500">
+              <option value="Optimal">Optimal</option>
+              <option value="Normal">Normal</option>
+              <option value="Perlu Pantau">Perlu Pantau</option>
+              <option value="Selesai">Selesai</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="fieldDate" class="block text-xs font-semibold text-slate-700 mb-1.5">Tanggal <span class="text-rose-500">*</span></label>
+            <input type="date" id="fieldDate" class="w-full px-3.5 py-2.5 text-xs bg-[#F8FAFC] border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+            <p id="errDate" class="text-[11px] text-rose-500 mt-1 hidden"></p>
+          </div>
+          <div>
+            <label for="fieldDoctor" class="block text-xs font-semibold text-slate-700 mb-1.5">Dokter / Sumber Sensor</label>
+            <input type="text" id="fieldDoctor" placeholder="Misal: Vitalix Watch S9 / dr. Hendra" class="w-full px-3.5 py-2.5 text-xs bg-[#F8FAFC] border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+          </div>
+        </div>
+
+        <div>
+          <label for="fieldAvatar" class="block text-xs font-semibold text-slate-700 mb-1.5">URL Foto / Thumbnail (Opsional)</label>
+          <div class="flex items-center gap-3">
+            <img id="fieldAvatarPreview" alt="Preview" class="w-10 h-10 rounded-xl object-cover border border-slate-200 shrink-0 bg-slate-100" />
+            <input type="url" id="fieldAvatar" oninput="App.updateAvatarPreview(this.value)" class="min-w-0 flex-1 px-3.5 py-2.5 text-xs bg-[#F8FAFC] border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+          </div>
+        </div>
+
+        <div>
+          <label for="fieldNotes" class="block text-xs font-semibold text-slate-700 mb-1.5">Catatan Klinis</label>
+          <textarea id="fieldNotes" rows="2" placeholder="Tambahkan observasi, gejala, atau rekomendasi medis..." class="w-full px-3.5 py-2.5 text-xs bg-[#F8FAFC] border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"></textarea>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5 border-t border-slate-100">
+          <button type="button" onclick="App.closeModal('crudModal')" class="px-4 py-2.5 rounded-full text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors">Batal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-full text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 shadow-sm transition-all flex items-center gap-1.5">
+            <i data-lucide="save" class="w-3.5 h-3.5"></i> Simpan Data
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. DETAIL SLIDE-OVER DRAWER -->
+  <div id="detailDrawer" class="fixed inset-0 z-50 hidden">
+    <div onclick="App.closeModal('detailDrawer')" class="modal-backdrop absolute inset-0 bg-slate-900/40 backdrop-blur-[2px]"></div>
+    <div class="drawer-panel absolute inset-y-0 right-0 w-full max-w-md bg-white shadow-2xl border-l border-slate-100 flex flex-col">
+      <div class="px-6 py-4 bg-[#F8FAFC] border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-brand-600">Detail Rekam Medis</span>
+          <h3 id="drawerTitle" class="text-base font-bold text-slate-900">Rincian Item</h3>
+        </div>
+        <button onclick="App.closeModal('detailDrawer')" class="w-8 h-8 rounded-full bg-white border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="drawerBody" class="flex-1 overflow-y-auto p-6 space-y-5"></div>
+      <div id="drawerFooter" class="px-6 py-4 bg-[#F8FAFC] border-t border-slate-100 flex items-center justify-between gap-2"></div>
+    </div>
+  </div>
+
+  <!-- 3. DELETE CONFIRMATION MODAL -->
+  <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div onclick="App.closeModal('deleteModal')" class="modal-backdrop absolute inset-0 bg-slate-900/45 backdrop-blur-[2px]"></div>
+    <div class="modal-panel relative bg-white rounded-3xl shadow-2xl w-full max-w-sm p-6 text-center border border-slate-100">
+      <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="trash-2" class="w-6 h-6"></i>
+      </div>
+      <h3 class="text-base font-bold text-slate-900 mb-1.5">Konfirmasi Penghapusan</h3>
+      <p id="deleteModalDesc" class="text-xs text-slate-500 mb-6">Apakah Anda yakin ingin menghapus data ini? Grafik dan statistik akan langsung diperbarui.</p>
+      <div class="flex items-center justify-center gap-2.5">
+        <button onclick="App.closeModal('deleteModal')" class="flex-1 px-4 py-2.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">Batal</button>
+        <button id="confirmDeleteBtn" class="flex-1 px-4 py-2.5 rounded-full text-xs font-semibold bg-rose-500 text-white hover:bg-rose-600 transition-colors">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. INTERACTIVE BREATHING MODAL ("TAKE A BREATH NOW") -->
+  <div id="breathModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div onclick="App.stopBreathingSession()" class="modal-backdrop absolute inset-0 bg-slate-900/55 backdrop-blur-xs"></div>
+    <div class="modal-panel relative bg-white rounded-3xl shadow-2xl w-full max-w-sm p-7 text-center border border-slate-100">
+      <button onclick="App.stopBreathingSession()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-50 text-brand-600 text-[11px] font-bold mb-4">
+        <i data-lucide="wind" class="w-3.5 h-3.5"></i> Sesi Pernapasan Terpandu
+      </span>
+      <div class="my-8 flex items-center justify-center">
+        <div id="breathCircle" class="w-32 h-32 rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-white flex flex-col items-center justify-center shadow-lg breath-active">
+          <span id="breathPhase" class="text-sm font-bold">Tarik Napas</span>
+          <span id="breathTimer" class="text-2xl font-extrabold mt-0.5">4s</span>
+        </div>
+      </div>
+      <p id="breathTip" class="text-xs text-slate-500 mb-5">Tunggu 2 detik, lalu tarik napas perlahan melalui hidung untuk menstabilkan detak jantung Anda.</p>
+      <button onclick="App.stopBreathingSession(true)" class="w-full py-2.5 rounded-full bg-slate-900 hover:bg-brand-600 text-white text-xs font-semibold transition-colors">Selesai & Catat Sesi</button>
+    </div>
+  </div>
+
+  <!-- 5. GLOBAL SEARCH MODAL (Ctrl+K) -->
+  <div id="searchModal" class="fixed inset-0 z-50 hidden items-start justify-center pt-16 sm:pt-24 p-4">
+    <div onclick="App.closeModal('searchModal')" class="modal-backdrop absolute inset-0 bg-slate-900/45 backdrop-blur-[2px]"></div>
+    <div class="modal-panel relative bg-white rounded-3xl shadow-2xl w-full max-w-xl overflow-hidden border border-slate-100">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center gap-3">
+        <i data-lucide="search" class="w-4 h-4 text-brand-600"></i>
+        <input id="globalSearchInput" type="search" aria-label="Cari rekam di seluruh modul" oninput="App.renderGlobalSearchResults(this.value)" placeholder="Cari parameter, obat RX, dokter, atau jadwal di seluruh modul..." class="min-w-0 flex-1 text-sm text-slate-800 placeholder-slate-400 focus:outline-none" />
+        <button onclick="App.closeModal('searchModal')" class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200">ESC</button>
+      </div>
+      <div id="globalSearchResults" class="max-h-80 overflow-y-auto p-3 space-y-1"></div>
+    </div>
+  </div>
+
+  <!-- 6. INFO / NEWS / GET APP MODAL -->
+  <div id="infoModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div onclick="App.closeModal('infoModal')" class="modal-backdrop absolute inset-0 bg-slate-900/45 backdrop-blur-[2px]"></div>
+    <div class="modal-panel relative bg-white rounded-3xl shadow-2xl w-full max-w-md p-6 border border-slate-100">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="infoModalTitle" class="text-base font-bold text-slate-900">Vitalix Info</h3>
+        <button onclick="App.closeModal('infoModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="infoModalBody" class="text-xs text-slate-600 space-y-3"></div>
+      <div class="mt-5 flex justify-end">
+        <button onclick="App.closeModal('infoModal')" class="px-5 py-2 rounded-full bg-slate-900 hover:bg-brand-600 text-white text-xs font-semibold transition-colors">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION STACK -->
+  <div id="toastStack" role="status" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+</body>
+</html>

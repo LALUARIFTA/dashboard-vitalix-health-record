@@ -1,0 +1,178 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  --primary: #4F46E5;
+  --primary-hover: #4338CA;
+  --accent: #F59E0B;
+  --surface-card: #F4F6FA;
+  --obsidian: #0F172A;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  background-color: #E8EDF5;
+  color: #0F172A;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom Sleek Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #4F46E5;
+}
+
+/* Clean SaaS Micro-Interactions & Staggered Entrances */
+.bento-card {
+  background-color: #F4F6FA;
+  border-radius: 24px;
+  border: 1px solid rgba(226, 232, 240, 0.65);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.25s ease;
+}
+.bento-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px -10px rgba(79, 70, 229, 0.12);
+  border-color: rgba(199, 210, 254, 0.9);
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-stagger {
+  opacity: 0;
+  animation: fadeSlideUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.delay-1 { animation-delay: 0.04s; }
+.delay-2 { animation-delay: 0.09s; }
+.delay-3 { animation-delay: 0.14s; }
+.delay-4 { animation-delay: 0.19s; }
+.delay-5 { animation-delay: 0.24s; }
+.delay-6 { animation-delay: 0.29s; }
+
+/* Concentric BPM Pulse Rings */
+@keyframes bpmPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.045);
+    opacity: 1;
+  }
+}
+.bpm-ring-pulse {
+  animation: bpmPulse 2.6s ease-in-out infinite;
+}
+
+/* Breathing Guide Circle */
+@keyframes breathExpand {
+  0%, 100% { transform: scale(0.75); box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.35); }
+  50% { transform: scale(1.18); box-shadow: 0 0 0 24px rgba(79, 70, 229, 0); }
+}
+.breath-active {
+  animation: breathExpand 4s ease-in-out infinite;
+}
+
+/* Spin Sync */
+@keyframes spinOnce {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.spin-once {
+  animation: spinOnce 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Tooltip positioning must not override utilities on positioned controls. */
+:where([data-tooltip]) {
+  position: relative;
+}
+[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  background: #0F172A;
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 5px 9px;
+  border-radius: 8px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  z-index: 60;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.2);
+}
+[data-tooltip]:hover::after {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.tooltip-right[data-tooltip]::after {
+  bottom: auto;
+  top: 50%;
+  left: calc(100% + 10px);
+  transform: translateY(-50%) translateX(-4px);
+}
+.tooltip-right[data-tooltip]:hover::after {
+  transform: translateY(-50%) translateX(0);
+}
+
+/* Modal & Drawer Transitions */
+.modal-backdrop {
+  transition: opacity 0.22s ease;
+}
+.modal-panel {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+}
+.drawer-panel {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-stagger,
+  .bpm-ring-pulse,
+  .breath-active,
+  .spin-once {
+    animation: none;
+    opacity: 1;
+  }
+}
