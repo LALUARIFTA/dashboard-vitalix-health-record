@@ -1,6 +1,6 @@
 # Vitalix — Health Records Dashboard
 
-Dibuat oleh [Lalu Arif Trasna Ashari](https://github.com/LALUARIFTA)
+Dibuat oleh [Lalu Arif Trasna Ashari](https://github.com/LALUARIFTA) · [Portofolio](https://porto.laluarif.site/)
 
 Template frontend untuk dashboard kesehatan. Data demo dapat dijelajahi dan diedit tanpa akun, backend, atau kunci API.
 
