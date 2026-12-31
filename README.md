@@ -2,13 +2,17 @@
 
 Dibuat oleh [Lalu Arif Trasna Ashari](https://github.com/LALUARIFTA) · [Portofolio](https://porto.laluarif.site/)
 
-Template frontend untuk dashboard kesehatan. Data demo dapat dijelajahi dan diedit tanpa akun, backend, atau kunci API.
+A health dashboard template built with vanilla JavaScript, Tailwind CSS, and Chart.js. Explore simulated records, edit them in your browser, and export CSV files. No account, backend, or API key required.
 
-**[Buka demo](https://laluarifta.github.io/dashboard-vitalix-health-record/)** · [Gunakan template di GitHub](https://github.com/LALUARIFTA/dashboard-vitalix-health-record/generate)
+**[Live demo](https://laluarifta.github.io/dashboard-vitalix-health-record/)** · **[Use this template](https://github.com/LALUARIFTA/dashboard-vitalix-health-record/generate)** · [Jalankan secara lokal](#jalankan-secara-lokal)
 
-## Preview
+[![Buka demo Vitalix: ringkasan kesehatan, grafik analitik, dan aktivitas harian](docs/preview.png)](https://laluarifta.github.io/dashboard-vitalix-health-record/)
 
-![Tampilan dashboard Vitalix: kartu wellness, grafik analitik, dan aktivitas harian](docs/preview.png)
+## Coba di demo
+
+1. Klik ikon pencarian atau tekan `Ctrl+K` (`⌘ K` di Mac), lalu cari `HRV`.
+2. Pilih **Heart Rate Variability (HRV)**. Vitalix akan membuka modul **Pulse** dan menampilkan detail rekam tersebut.
+3. Tutup detail, lalu klik **Unduh CSV** di bagian bawah halaman. File berisi semua rekam di modul Pulse, bukan hanya hasil pencarian.
 
 ## Fitur
 
@@ -20,12 +24,16 @@ Template frontend untuk dashboard kesehatan. Data demo dapat dijelajahi dan died
 
 ## Jalankan secara lokal
 
-Butuh Node.js 22.12 atau lebih baru dan npm.
+Butuh Node.js 22.12 atau lebih baru dan npm. Untuk mencoba repo asli:
 
 ```sh
+git clone https://github.com/LALUARIFTA/dashboard-vitalix-health-record.git
+cd dashboard-vitalix-health-record
 npm ci
 npm run dev
 ```
+
+Jika sudah membuat salinan lewat **Use this template**, jalankan dua perintah `npm` di folder salinanmu.
 
 Buka URL yang dicetak Vite. Untuk mencoba hasil build produksi:
 
@@ -51,7 +59,7 @@ public/
 docs/preview.png             # Cuplikan tampilan untuk README
 ```
 
-Ubah data contoh di `src/data/demo.js`, tema di `tailwind.config.js`, dan gaya dashboard di `src/styles/dashboard.css`. Foto demo disimpan di proyek; ID foto pada nama file merujuk pada sumber [Unsplash](https://unsplash.com/license).
+Ubah [data contoh](src/data/demo.js), [warna dan font](tailwind.config.js), atau [gaya dashboard](src/styles/dashboard.css). Foto demo disimpan di proyek; ID foto pada nama file merujuk pada sumber [Unsplash](https://unsplash.com/license).
 
 ## Deploy salinan template
 
